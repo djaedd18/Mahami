@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">إنجاز</string>
+    <string name="tagline">مهامك اليومية بوضوح وتذكيرات ذكية</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_urgent_name">مهام عاجلة وعالية الأولوية</string>
+    <string name="channel_urgent_desc">تنبيهات فورية للمهام العاجلة والمهمة جداً</string>
+    <string name="channel_reminders_name">تذكيرات المهام</string>
+    <string name="channel_reminders_desc">إشعارات مجدولة لمهامك اليومية مع مراعاة ساعات الهدوء</string>
+    <string name="channel_digest_name">الملخص الذكي اليومي</string>
+    <string name="channel_digest_desc">ملخص الصباح ومراجعة المساء لإنجازاتك</string>
+
+    <!-- Notification Actions -->
+    <string name="action_mark_done">إنجاز</string>
+    <string name="action_snooze">تأجيل</string>
+    <string name="action_open_app">فتح</string>
+
+    <!-- Auth -->
+    <string name="auth_title">إنجاز</string>
+    <string name="auth_subtitle">خطط يومك بذكاء، واستقبل تذكيرات هادئة في الوقت المناسب</string>
+    <string name="auth_google_button">المتابعة باستخدام Google</string>
+    <string name="auth_feature_sync">مزامنة فورية آمنة</string>
+    <string name="auth_feature_alerts">تذكيرات ذكية تحترم وقت راحتك</string>
+    <string name="auth_feature_insights">تحليلات وإنجازات يومية</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">اليوم</string>
+    <string name="nav_schedule">المخطط</string>
+    <string name="nav_alerts">الإشعارات</string>
+    <string name="nav_insights">الإحصائيات</string>
+
+    <!-- General Actions -->
+    <string name="cd_add_task">إضافة مهمة جديدة</string>
+    <string name="cd_search">بحث في المهام</string>
+    <string name="cd_close_search">إغلاق البحث</string>
+    <string name="cd_task_complete">تحديد المهمة كمكتملة</string>
+    <string name="cd_task_delete">حذف المهمة</string>
+    <string name="cd_task_edit">تعديل المهمة</string>
+    <string name="cd_task_snooze">تأجيل المهمة</string>
+    <string name="cd_hero_illustration">رسم توضيحي للمهام والإشعارات الذكية</string>
+    <string name="cd_empty_illustration">لا توجد مهام حالياً</string>
+    <string name="cd_alerts_banner">شعار نظام الإشعارات الذكية</string>
+    <string name="cd_sign_out">تسجيل الخروج</string>
+    <string name="cd_theme_toggle">تغيير المظهر</string>
+</resources>

@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "Task": {
+      "title": "Task",
+      "description": "A daily task item owned by a user with smart reminder configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching path wildcard."
+        },
+        "title": {
+          "type": "string",
+          "description": "Task title (1 to 120 characters)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional detailed notes (0 to 600 characters)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["WORK", "PERSONAL", "HEALTH", "STUDY", "FINANCE", "ERRANDS"],
+          "description": "Task category."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "URGENT"],
+          "description": "Task priority level."
+        },
+        "dueDateMillis": {
+          "type": "integer",
+          "description": "Scheduled due date and time in epoch milliseconds (0 if unscheduled)."
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Whether smart reminder notifications are enabled for this task."
+        },
+        "reminderMinutesBefore": {
+          "type": "integer",
+          "description": "Minutes before due time to send the reminder (0 to 10080)."
+        },
+        "repeatRule": {
+          "type": "string",
+          "enum": ["NONE", "DAILY", "WEEKDAYS", "WEEKLY"],
+          "description": "Recurrence pattern for the task."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task has been completed."
+        },
+        "completedAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when completed (0 if incomplete)."
+        },
+        "snoozeCount": {
+          "type": "integer",
+          "description": "Number of times this task reminder was snoozed."
+        },
+        "smartNudge": {
+          "type": "boolean",
+          "description": "Whether smart escalating follow-up reminders are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "notes",
+        "category",
+        "priority",
+        "dueDateMillis",
+        "reminderEnabled",
+        "reminderMinutesBefore",
+        "repeatRule",
+        "completed",
+        "completedAtMillis",
+        "snoozeCount",
+        "smartNudge",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotificationSettings": {
+      "title": "NotificationSettings",
+      "description": "Per-user smart notification engine configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "morningDigestEnabled": {
+          "type": "boolean"
+        },
+        "morningDigestHour": {
+          "type": "integer"
+        },
+        "morningDigestMinute": {
+          "type": "integer"
+        },
+        "eveningReviewEnabled": {
+          "type": "boolean"
+        },
+        "eveningReviewHour": {
+          "type": "integer"
+        },
+        "eveningReviewMinute": {
+          "type": "integer"
+        },
+        "quietHoursEnabled": {
+          "type": "boolean"
+        },
+        "quietStartHour": {
+          "type": "integer"
+        },
+        "quietEndHour": {
+          "type": "integer"
+        },
+        "smartOverdueEscalation": {
+          "type": "boolean"
+        },
+        "autoSnoozeMinutes": {
+          "type": "integer"
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "vibrationEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "morningDigestEnabled",
+        "morningDigestHour",
+        "morningDigestMinute",
+        "eveningReviewEnabled",
+        "eveningReviewHour",
+        "eveningReviewMinute",
+        "quietHoursEnabled",
+        "quietStartHour",
+        "quietEndHour",
+        "smartOverdueEscalation",
+        "autoSnoozeMinutes",
+        "soundEnabled",
+        "vibrationEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "User-scoped daily tasks with smart reminders."
+    },
+    "/users/{userId}/settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/NotificationSettings" },
+      "description": "User-scoped smart notification engine settings (document id: preferences)."
+    }
+  }
+}

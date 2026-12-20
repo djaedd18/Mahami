@@ -1,0 +1,155 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCategory(val) {
+      return val is string && val in ['WORK', 'PERSONAL', 'HEALTH', 'STUDY', 'FINANCE', 'ERRANDS'];
+    }
+
+    function isValidPriority(val) {
+      return val is string && val in ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];
+    }
+
+    function isValidRepeatRule(val) {
+      return val is string && val in ['NONE', 'DAILY', 'WEEKDAYS', 'WEEKLY'];
+    }
+
+    function isValidTask(data, ownerUid) {
+      return data.userId is string && data.userId == ownerUid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.notes is string && data.notes.size() <= 600 &&
+             isValidCategory(data.category) &&
+             isValidPriority(data.priority) &&
+             data.dueDateMillis is int && data.dueDateMillis >= 0 && data.dueDateMillis <= 4102444800000 &&
+             data.reminderEnabled is bool &&
+             data.reminderMinutesBefore is int && data.reminderMinutesBefore >= 0 && data.reminderMinutesBefore <= 10080 &&
+             isValidRepeatRule(data.repeatRule) &&
+             data.completed is bool &&
+             data.completedAtMillis is int && data.completedAtMillis >= 0 && data.completedAtMillis <= 4102444800000 &&
+             data.snoozeCount is int && data.snoozeCount >= 0 && data.snoozeCount <= 500 &&
+             data.smartNudge is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotificationSettings(data, ownerUid) {
+      return data.userId is string && data.userId == ownerUid &&
+             data.morningDigestEnabled is bool &&
+             data.morningDigestHour is int && data.morningDigestHour >= 0 && data.morningDigestHour <= 23 &&
+             data.morningDigestMinute is int && data.morningDigestMinute >= 0 && data.morningDigestMinute <= 59 &&
+             data.eveningReviewEnabled is bool &&
+             data.eveningReviewHour is int && data.eveningReviewHour >= 0 && data.eveningReviewHour <= 23 &&
+             data.eveningReviewMinute is int && data.eveningReviewMinute >= 0 && data.eveningReviewMinute <= 59 &&
+             data.quietHoursEnabled is bool &&
+             data.quietStartHour is int && data.quietStartHour >= 0 && data.quietStartHour <= 23 &&
+             data.quietEndHour is int && data.quietEndHour >= 0 && data.quietEndHour <= 23 &&
+             data.smartOverdueEscalation is bool &&
+             data.autoSnoozeMinutes is int && data.autoSnoozeMinutes >= 5 && data.autoSnoozeMinutes <= 180 &&
+             data.soundEnabled is bool &&
+             data.vibrationEnabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- User Tasks Subcollection ---
+    match /users/{userId}/tasks/{taskId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(taskId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'notes', 'category', 'priority',
+                         'dueDateMillis', 'reminderEnabled', 'reminderMinutesBefore',
+                         'repeatRule', 'completed', 'completedAtMillis',
+                         'snoozeCount', 'smartNudge', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'notes', 'category', 'priority',
+                         'dueDateMillis', 'reminderEnabled', 'reminderMinutesBefore',
+                         'repeatRule', 'completed', 'completedAtMillis',
+                         'snoozeCount', 'smartNudge', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTask(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       isValidTask(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'notes', 'category', 'priority',
+                         'dueDateMillis', 'reminderEnabled', 'reminderMinutesBefore',
+                         'repeatRule', 'completed', 'completedAtMillis',
+                         'snoozeCount', 'smartNudge', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+
+    // --- User Smart Notification Settings ---
+    match /users/{userId}/settings/{settingsId} {
+      allow get: if isOwner(userId) && settingsId == 'preferences';
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       settingsId == 'preferences' &&
+                       incoming().keys().hasAll([
+                         'userId', 'morningDigestEnabled', 'morningDigestHour', 'morningDigestMinute',
+                         'eveningReviewEnabled', 'eveningReviewHour', 'eveningReviewMinute',
+                         'quietHoursEnabled', 'quietStartHour', 'quietEndHour',
+                         'smartOverdueEscalation', 'autoSnoozeMinutes',
+                         'soundEnabled', 'vibrationEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'morningDigestEnabled', 'morningDigestHour', 'morningDigestMinute',
+                         'eveningReviewEnabled', 'eveningReviewHour', 'eveningReviewMinute',
+                         'quietHoursEnabled', 'quietStartHour', 'quietEndHour',
+                         'smartOverdueEscalation', 'autoSnoozeMinutes',
+                         'soundEnabled', 'vibrationEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidNotificationSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       settingsId == 'preferences' &&
+                       isValidNotificationSettings(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'morningDigestEnabled', 'morningDigestHour', 'morningDigestMinute',
+                         'eveningReviewEnabled', 'eveningReviewHour', 'eveningReviewMinute',
+                         'quietHoursEnabled', 'quietStartHour', 'quietEndHour',
+                         'smartOverdueEscalation', 'autoSnoozeMinutes',
+                         'soundEnabled', 'vibrationEnabled', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && settingsId == 'preferences';
+    }
+  }
+}
